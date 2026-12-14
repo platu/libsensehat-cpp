@@ -53,8 +53,8 @@ apt search sense-hat | grep install
 ```
 
 ```bash=
-python3-sense-hat/stable,stable,now 2.6.0-1 all  [installé, automatique]
-sense-hat/stable,stable,now 1.4 all  [installé]
+python3-sense-hat/stable,stable,now 2.6.1-1 all  [installé, automatique]
+sense-hat/stable,stable,now 1.5 all  [installé]
 ```
 
 2. Install development library packages
