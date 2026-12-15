@@ -1,5 +1,12 @@
 # Use 2 PWM channels in addition to the Sense HAT
 
+This library tests are run with Raspberry Pi OS ARM64.
+
+```bash
+uname -am
+Linux rpi-eXX 6.18.65+rpt-rpi-v8 #1 SMP PREEMPT Debian 1:6.18.65-1+rpt1 (2026-11-27) aarch64 GNU/Linux
+```
+
 According to [Sense HAT pinout page](https://en.pinout.xyz/pinout/sense_hat), 2
 PWM output pins are available.
 
@@ -8,12 +15,27 @@ PWM output pins are available.
 
 The reference web page is: [Using the Raspberry Pi hardware PWM timers](https://jumpnowtek.com/rpi/Using-the-Raspberry-Pi-Hardware-PWM-timers.html)
 
-This library tests are run with Raspberry Pi OS ARM64.
+## Valid `pwm_period()` range on Raspberry Pi 4
 
-```bash
-uname -am
-Linux picodev2 5.10.39-v8+ #1421 SMP PREEMPT Tue May 25 11:04:26 BST 2021 aarch64 GNU/Linux
-```
+While the Linux `sysfs` PWM interface (`/sys/class/pwm/pwmchip0/pwm{0,1}/period`)
+operates in **nanoseconds**, `libsensehat-cpp` multiplies user values by **1000**
+so that `pwm_period()` and `pwm_duty_cycle()` take arguments in
+**microseconds (`µs`)**.
+
+On a Raspberry Pi 4 (BCM2711), the Linux Device Tree assigns a default
+**10 MHz** clock (`assigned-clock-rates = <10000000>`) to the `pwm_bcm2835`
+driver, corresponding to a hardware tick of **100 ns** (`0.1 µs`).
+
+| Parameter | `pwm_period()` argument | `sysfs` value written | Frequency / Period | Notes |
+| --- | --- | --- | --- | --- |
+| **Minimum period** | `1` µs | `1000` ns | 1 MHz | Hardware floor is `200` ns (2 cycles / 5 MHz); `0` µs is rejected (`EINVAL`) |
+| **Maximum period** | `429496729` µs | `429496729000` ns | ~429.5 s (~0.00233 Hz) | Limited by the 32-bit `PERIOD` register (`2^32 - 1` cycles at 10 MHz; `429496730` µs overflows) |
+| **Resolution** | `1` µs | `1000` ns | 10 clock cycles | Every integer microsecond value maps to an exact multiple of the 100 ns hardware tick |
+
+> **Note:** Both `pwm_period()` and `pwm_duty_cycle()` use microseconds (`µs`).
+> The kernel rejects period updates (`EINVAL`) if the new `period` is smaller
+> than the active `duty_cycle`. When reducing the period, lower the duty cycle
+> first.
 
 ## Add a dtoverlay entry in /boot/config.txt
 
@@ -32,6 +54,26 @@ After reboot of the Raspberry Pi, we can check that PWM kernel module is loaded.
 ```bash
 lsmod | grep pwm
 pwm_bcm2835            16384  2
+```
+
+## Check PWM channels parameters are available
+
+Once this is done, PWM functions are available for programming.
+
+```bash
+ls /sys/class/pwm/pwmchip0/pwm0
+capture  duty_cycle  enable  period  polarity  power  uevent
+
+ls /sys/class/pwm/pwmchip0/pwm1
+capture  duty_cycle  enable  period  polarity  power  uevent
+```
+
+Then, we can run the `09_pwmLED` example program on both channels.
+
+```bash
+cd ~/libsensehat-cpp
+./examples/09_pwmLED -c 0
+./examples/09_pwmLED -c 1
 ```
 
 ## Shell export versus library function
@@ -117,22 +159,4 @@ juin 14 16:31:24 picodev2 systemd[1]: pwm-export.service: Succeeded.
 juin 14 16:31:24 picodev2 systemd[1]: Started PWM channels export to sysfs.
 ```
 
-## Check PWM channels parameters are available
 
-Once this is done, PWM functions are available for programming.
-
-```bash
-ls /sys/class/pwm/pwmchip0/pwm0
-capture  duty_cycle  enable  period  polarity  power  uevent
-
-ls /sys/class/pwm/pwmchip0/pwm1
-capture  duty_cycle  enable  period  polarity  power  uevent
-```
-
-Then, we can run the `09_pwmLED` example program on both channels.
-
-```bash
-cd ~/libsensehat-cpp
-./examples/09_pwmLED -c 0
-./examples/09_pwmLED -c 1
-```
