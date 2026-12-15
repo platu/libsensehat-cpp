@@ -13,7 +13,7 @@ PWM output pins are available.
 - Pin 12 / BCM 18 / PWM0
 - Pin 33 / BCM 13 / PWM1
 
-The reference web page is: [Using the Raspberry Pi hardware PWM timers](https://jumpnowtek.com/rpi/Using-the-Raspberry-Pi-Hardware-PWM-timers.html)
+The reference web page is: [Raspberry Pi computer hardware](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html)
 
 ## Valid `pwm_period()` range on Raspberry Pi 4
 
