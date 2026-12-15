@@ -7,7 +7,7 @@ uname -am
 Linux rpi-eXX 6.18.65+rpt-rpi-v8 #1 SMP PREEMPT Debian 1:6.18.65-1+rpt1 (2026-11-27) aarch64 GNU/Linux
 ```
 
-According to [Sense HAT pinout page](https://en.pinout.xyz/pinout/sense_hat), 2
+According to [Sense HAT pinout page](https://pinout.xyz/pinout/sense_hat), 2
 PWM output pins are available.
 
 - Pin 12 / BCM 18 / PWM0
